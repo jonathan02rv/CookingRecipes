@@ -7,13 +7,45 @@
 
 import Domain
 
-enum ErrorRequest: String, Error {
+enum ErrorRequest: Error {
     case badURL
+    case httpError(statusCode: Int)
+    case invalidResponse
+    case encodingError
     case parseError
     case netWorkError
     case unknown
 
     func getTypeError() -> ErrorType {
-        return ErrorType(rawValue: self.rawValue) ?? .generic
+
+        switch self {
+        case .badURL:
+            return .badURL
+
+        case .parseError:
+            return .parseError
+
+        case .netWorkError:
+            return .netWorkError
+
+        case .httpError(let statusCode):
+
+            switch statusCode {
+            case 400:
+                return .badRequest
+            case 401:
+                return .unauthorized
+            case 403:
+                return .forbidden
+            case 404:
+                return .notFound
+            case 500...599:
+                return .serverError
+            default:
+                return .generic
+            }
+        case .encodingError, .invalidResponse, .unknown:
+            return .generic
+        }
     }
 }

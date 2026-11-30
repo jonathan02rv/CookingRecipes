@@ -58,6 +58,14 @@ class RecipesListController: UIViewController {
                 self?.customView.reloadRows(data: recipes)
             })
             .store(in: &cancellables)
+
+        viewModel?.showError
+            .receive(on: RunLoop.main)
+            .sink { [weak self] errorType in
+                self?.router?.stopLoading()
+                print("ErrorType Controller: \(errorType)")
+            }
+            .store(in: &cancellables)
     }
 
 }
